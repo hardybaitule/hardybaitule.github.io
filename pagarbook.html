@@ -1,0 +1,3401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PagarBook" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+  <title>PagarBook Offline — Staff Attendance & Payroll</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* Desktop Nav inside Topbar */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 28px;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .bottom-nav {
+        display: none !important;
+      }
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 45;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      padding: 10px 4px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bottom-nav button.active {
+      color: var(--primary);
+    }
+
+    .bottom-nav svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Two-column Home Dashboard Grid (Left: Staff List, Right: Summary & Quick Attendance) */
+    .home-dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .home-dashboard-grid.has-sidebar {
+        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      }
+    }
+
+    .home-sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .home-sidebar-col .card {
+      margin-bottom: 0;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Year Bar & Top Summary */
+    .year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .year-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .year-selector-wrap select {
+      width: auto;
+      min-width: 145px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-color: #bfdbfe;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-box.highlight {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      border: none;
+    }
+
+    .stat-box.highlight .stat-label {
+      color: #dbeafe;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      margin-top: 3px;
+      opacity: 0.85;
+    }
+
+    /* Attendance Quick Buttons */
+    .att-btn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .att-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.14s;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .att-btn:hover {
+      border-color: #94a3b8;
+      background: #cbd5e1;
+    }
+
+    .att-btn.present.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.3);
+    }
+
+    .att-btn.half.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+    }
+
+    .att-btn.absent.active {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+    }
+
+    /* Overall Yearly Summary Staff Breakdown List */
+    .yearly-staff-summary-list {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .yearly-staff-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .yearly-staff-summary-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Collapsible 12-Month Grid inside Staff Card */
+    .staff-month-accordion {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .staff-month-accordion-trigger {
+      width: 100%;
+      background: #f1f5f9;
+      border: none;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .staff-month-accordion-trigger:hover {
+      background: #e2e8f0;
+    }
+
+    .staff-month-grid-body {
+      display: none;
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .staff-month-grid-body.open {
+      display: block;
+    }
+
+    .months-12-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .months-12-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .months-12-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .month-tile {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .month-tile-head {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-weight: 800;
+      text-align: center;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .month-tile-body {
+      padding: 8px 9px;
+      line-height: 1.5;
+    }
+
+    .month-tile-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .month-tile-due {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #cbd5e1;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-footer-bar {
+      max-width: 1240px;
+      margin: 8px auto 16px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .att-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .att-btn.present.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .att-btn.half.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+
+    .att-btn.absent.active {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .badge-neutral {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge-primary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Quick Attendance List Row */
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+
+    .quick-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .staff-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .staff-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    /* Staff Card & Monthly Accordion */
+    .staff-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .staff-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .staff-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .staff-kpi-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mini-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mini-kpi span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-kpi strong {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Collapsible Month Dropdowns */
+    .month-list {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .month-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .month-item:last-child {
+      border-bottom: none;
+    }
+
+    .month-trigger {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      flex-wrap: wrap;
+    }
+
+    .month-trigger:hover {
+      background: #f1f5f9;
+    }
+
+    .month-trigger-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-panel {
+      display: none;
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .month-panel.open {
+      display: block;
+    }
+
+    .month-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .month-metrics {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .metric-pill {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .metric-pill small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-pill div {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Attendance Day Row */
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 8px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+
+    .day-row.future {
+      opacity: 0.65;
+      background: #f8fafc;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    /* Salary Slip Box */
+    .slip-sheet {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .slip-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .slip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    /* Nested edit dialog must appear above the ledger dialog. */
+    #ledgerModal { z-index: 60; }
+    #txnModal { z-index: 75; }
+    #staffModal { z-index: 75; }
+    #confirmModal { z-index: 90; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      right: 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+      .container { padding-left: 10px; padding-right: 10px; }
+      .topbar { padding: 10px 12px; }
+      .topbar-inner { align-items: flex-start; }
+      .topbar-controls { width: 100%; }
+      .year-bar { gap: 10px; align-items: stretch; }
+      .year-selector-wrap { flex-wrap: wrap; }
+      .year-bar > div:last-child { width: 100%; }
+      .year-bar input { flex: 1 1 100%; width: 100% !important; }
+      .year-bar .btn { flex: 1 1 auto; }
+      .card { padding: 13px; border-radius: 12px; }
+      .card-header { align-items: flex-start; }
+      .staff-card-top { align-items: flex-start; flex-direction: column; }
+      .staff-card-top > div:last-child { width: 100%; }
+      .staff-card-top > div:last-child .btn { flex: 1 1 auto; }
+      .quick-row { gap: 8px; }
+      .att-btn { min-width: 42px; min-height: 42px; }
+      .modal-backdrop { padding: 8px; align-items: flex-end; }
+      .modal-box { max-height: 92dvh; border-radius: 16px 16px 10px 10px; padding: 14px; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 620px; }
+      .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .topbar,
+      .bottom-nav,
+      .no-print,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .tab-section {
+        display: none !important;
+      }
+      .tab-section.print-active {
+        display: block !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .print-only-block {
+        display: block !important;
+      }
+      .hide-on-print {
+        display: none !important;
+      }
+      .slip-sheet {
+        border: 1.5px solid #000 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">PB</div>
+        <div>
+          <div class="brand-title" id="headerBusinessName">PagarBook Offline</div>
+          <div class="brand-sub">100% Offline LocalStorage Payroll & Attendance</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home / Staff</button>
+        <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')">Attendance</button>
+        <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">Reports & Slips</button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+        <button class="nav-btn" data-tab="backup" onclick="switchTab('backup')">Backup / Restore</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- ==================== TAB 1: HOME / STAFF ==================== -->
+    <section id="tab-home" class="tab-section active">
+
+      <!-- Year Selector & Top Actions -->
+      <div class="year-bar no-print">
+        <div class="year-selector-wrap">
+          <strong style="font-size:15px;">Staff Management Dashboard</strong>
+          <label for="globalYearSelect" style="margin:0; font-size:13px;">Year:</label>
+          <select id="globalYearSelect" onchange="onYearChange(this.value)"></select>
+          <span class="badge badge-primary" id="autoPresentIndicator">Auto-Present: OFF</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="staffSearchInput" placeholder="Search for staff..." style="width:185px;" oninput="renderHome()" />
+          <button class="btn btn-outline btn-sm" onclick="openTransactionModal()">+ Pay / Deduct</button>
+          <button class="btn btn-success btn-sm" onclick="openStaffModal()">+ Add Staff</button>
+        </div>
+      </div>
+
+      <div id="quickAttendanceTop" style="margin-bottom:14px;">
+        <div id="panel-quick-attendance" class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Quick Daily Attendance</div>
+                <div class="card-subtitle">Tap P (Present), H (Half Day), or A (Absent)</div>
+            </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <input type="date" id="quickAttDate" style="width:auto; padding:6px 9px; font-size:12.5px;" onchange="renderHome()" />
+                <button class="btn btn-outline btn-sm" onclick="markAllQuickPresent()">All P</button>
+            </div>
+          </div>
+            <div id="quickAttendanceList"></div>
+        </div>
+      </div>
+
+      <!-- Two-Column Dashboard Layout -->
+      <div id="homeDashboardGrid" class="home-dashboard-grid has-sidebar">
+
+        <!-- LEFT / MAIN COLUMN: Staff List Panel -->
+        <div id="panel-staff-monthly" class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Staff List (<span class="selected-year-label"></span>)</div>
+              <div class="card-subtitle">Amount due, monthly cycle, payable days &amp; expandable monthly summary</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="staffFilterStatus" style="width:auto;" onchange="renderHome()">
+                <option value="active">Active Staff</option>
+                <option value="all">All Staff</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div id="staffCardsContainer"></div>
+        </div>
+
+        <!-- RIGHT SIDEBAR COLUMN: Overall Yearly Summary + Quick Daily Attendance -->
+        <div id="homeSidebarColumn" class="home-sidebar-col">
+
+          <!-- PANEL A: Overall Yearly Summary (Staff List with Due/Paid + Grand Total Due) -->
+          <div id="panel-overall-summary" class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Overall Yearly Summary (<span class="selected-year-label"></span>)</div>
+                <div class="card-subtitle">Staff-wise Paid &amp; Due balances for Jan–Dec</div>
+              </div>
+              <span class="badge badge-neutral" id="carryForwardBadge">Fresh Jan–Dec</span>
+            </div>
+
+            <!-- Staff-by-Staff Paid & Due Breakdown List -->
+            <div id="overallStaffSummaryList" class="yearly-staff-summary-list"></div>
+
+            <!-- Grand Total Company Due Highlight -->
+            <div class="stat-box highlight">
+              <div class="stat-label">Total Overall Due / Balance</div>
+              <div class="stat-value" id="sumTotalDue">₹0</div>
+              <div class="stat-sub" id="sumOverallSubTotals">Earned: ₹0 • Paid: ₹0 • Deductions: ₹0</div>
+            </div>
+          </div>
+
+
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: ATTENDANCE ==================== -->
+    <section id="tab-attendance" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Attendance Log</div>
+            <div class="card-subtitle">Descending date list (last date of month to 1st) with quick status updates</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="bulkMarkMonthPresent()">Mark Unmarked Days Present</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label for="attStaffSelect">Select Staff Member</label>
+            <select id="attStaffSelect" onchange="renderAttendanceTab()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="attMonthSelect">Select Month</label>
+            <select id="attMonthSelect" onchange="renderAttendanceTab()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="attYearSelect">Select Year</label>
+            <select id="attYearSelect" onchange="onAttYearChange(this.value)"></select>
+          </div>
+        </div>
+
+        <!-- Monthly Attendance Summary Strip -->
+        <div class="grid-4" style="margin-bottom:14px;" id="attMonthSummaryStrip"></div>
+
+        <!-- Descending Date List -->
+        <div id="attendanceDatesList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SALARY SLIP & REPORTS ==================== -->
+    <section id="tab-reports" class="tab-section">
+
+      <!-- Mode Switcher -->
+      <div class="card hide-on-print">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <div class="card-title">Salary Slips & Payment Reports</div>
+            <div class="card-subtitle">Generate printable monthly salary slips or payment summaries</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnModeSlip" onclick="setReportMode('slip')">Monthly Salary Slip</button>
+            <button class="btn btn-outline btn-sm" id="btnModeMonthlyRep" onclick="setReportMode('monthly')">Monthly Summary Report</button>
+            <button class="btn btn-outline btn-sm" id="btnModeRangeRep" onclick="setReportMode('range')">Date Range Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: Monthly Salary Slip -->
+      <div id="report-view-slip" class="card">
+        <div class="grid-4 hide-on-print" style="margin-bottom:16px; align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label for="slipStaffSelect">Staff Member</label>
+            <select id="slipStaffSelect" onchange="renderSalarySlip()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="slipMonthSelect">Month</label>
+            <select id="slipMonthSelect" onchange="renderSalarySlip()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="slipYearSelect">Year</label>
+            <select id="slipYearSelect" onchange="renderSalarySlip()"></select>
+          </div>
+          <div>
+            <button class="btn btn-success" style="width:100%;" onclick="printCurrentSection('slip')">Print Salary Slip</button>
+          </div>
+        </div>
+
+        <div id="salarySlipContainer"></div>
+      </div>
+
+      <!-- SUB-VIEW B: Monthly Summary Report -->
+      <div id="report-view-monthly" class="card" style="display:none;">
+        <div class="grid-3 hide-on-print" style="margin-bottom:16px; align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label for="repMonthSelect">Select Month</label>
+            <select id="repMonthSelect" onchange="renderMonthlyReport()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="repYearSelect">Select Year</label>
+            <select id="repYearSelect" onchange="renderMonthlyReport()"></select>
+          </div>
+          <div>
+            <button class="btn btn-success" style="width:100%;" onclick="printCurrentSection('monthly')">Print Monthly Report</button>
+          </div>
+        </div>
+
+        <div id="monthlyReportContainer"></div>
+      </div>
+
+      <!-- SUB-VIEW C: Custom Date Range Report -->
+      <div id="report-view-range" class="card" style="display:none;">
+        <div class="grid-3 hide-on-print" style="margin-bottom:16px; align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label for="rangeFromDate">From Date</label>
+            <input type="date" id="rangeFromDate" onchange="renderRangeReport()" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="rangeToDate">To Date</label>
+            <input type="date" id="rangeToDate" onchange="renderRangeReport()" />
+          </div>
+          <div>
+            <button class="btn btn-success" style="width:100%;" onclick="printCurrentSection('range')">Print Date Range Report</button>
+          </div>
+        </div>
+
+        <div id="rangeReportContainer"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & BACKUP ==================== -->
+    <section id="tab-settings" class="tab-section">
+
+      <!-- Home Page Panel Visibility -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Home Page Panel Display Settings</div>
+            <div class="card-subtitle">Turn panels or monthly dropdowns on or off on the main home screen</div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Show Overall Yearly Summary Panel</strong>
+            <div class="card-subtitle">Displays staff-wise Due &amp; Paid list and grand total balance due</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleOverallPanel" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Show Quick Daily Attendance Panel</strong>
+            <div class="card-subtitle">Displays all active staff with quick P / H / A buttons on the Home tab</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleQuickAttPanel" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Show Staff List Panel</strong>
+            <div class="card-subtitle">Displays the main staff directory cards on the Home tab</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleStaffListPanel" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Show Monthly Summary Dropdown inside Staff Cards</strong>
+            <div class="card-subtitle">Enable or disable only the collapsible 12-month summary dropdown inside each staff card</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleMonthlyPanel" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Attendance & Payroll Rules -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Attendance Automation & Yearly Cycle Rules</div>
+            <div class="card-subtitle">Configure auto-present behavior and calendar year carryover</div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Auto-Present Mode (Optional)</strong>
+            <div class="card-subtitle">Automatically count unmarked days (from joining date up to today) as Present unless marked Half Day or Absent</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleAutoPresent" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Sunday Weekly Off (Unpaid unless marked)</strong>
+            <div class="card-subtitle">When Auto-Present is ON, skip auto-marking Sundays as Present</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleSundayOff" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Carry Forward Unpaid Balance to Next Year</strong>
+            <div class="card-subtitle">If OFF, each January–December year starts fresh at ₹0; if ON, prior year closing due carries into January</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleCarryForward" onchange="updateSettingsFromUI()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Business Details for Printouts -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Business Details (For Salary Slips & Reports)</div>
+            <div class="card-subtitle">Appears on printed monthly salary slips and payment reports</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="setBizName">Business / Shop Name</label>
+            <input type="text" id="setBizName" placeholder="e.g., Shree Enterprises" />
+          </div>
+          <div class="form-group">
+            <label for="setBizPhone">Contact Phone</label>
+            <input type="tel" id="setBizPhone" placeholder="e.g., +91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label for="setBizAddress">Business Address</label>
+            <input type="text" id="setBizAddress" placeholder="e.g., Main Market Road, City" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveBusinessDetails()">Save Business Details</button>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 5: BACKUP / RESTORE ==================== -->
+    <section id="tab-backup" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Offline Backup &amp; Restore (LocalStorage DB)</div>
+            <div class="card-subtitle">Export your entire database to a JSON file or restore from a saved backup</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" onclick="downloadBackup()">Download Backup (.json)</button>
+
+          <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+            Restore from Backup (.json)
+            <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="restoreBackup(event)" />
+          </label>
+
+          <button class="btn btn-outline" onclick="restoreAutomaticBackup()">Restore Last Automatic Backup</button>
+          <button class="btn btn-outline" onclick="loadSampleDataPrompt()">Load Demo Data</button>
+          <button class="btn btn-danger" onclick="clearAllDataPrompt()">Clear All Data (Start Fresh)</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:12px;">
+          All records are saved automatically in your browser. A rolling automatic snapshot is also kept on this device; use Restore Last Automatic Backup if needed. Download a JSON backup regularly for a separate copy or to transfer data to another device. Browser-local backups do not protect against clearing all browser data or device loss.
+        </p>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <div class="card-header"><div><div class="card-title">Activity History</div><div class="card-subtitle">Recent staff, attendance and ledger changes on this device</div></div></div>
+        <div id="auditLogList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Offline Status Footer Badge -->
+  <div class="status-footer-bar no-print">
+    <span class="badge badge-neutral">Offline Mode Active / LocalStorage DB</span>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav no-print" aria-label="Mobile Navigation" style="grid-template-columns: repeat(5, 1fr);">
+    <button class="active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button data-tab="attendance" onclick="switchTab('attendance')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+      <span>Attendance</span>
+    </button>
+    <button data-tab="reports" onclick="switchTab('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Slips/Reports</span>
+    </button>
+    <button data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+    <button data-tab="backup" onclick="switchTab('backup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Backup</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT STAFF ==================== -->
+  <div id="staffModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="staffModalTitle" style="font-size:16px;">Add New Staff</h3>
+        <button class="close-btn" onclick="closeModal('staffModal')">&times;</button>
+      </div>
+      <form onsubmit="saveStaffForm(event)">
+        <input type="hidden" id="editStaffId" />
+        <div class="form-group">
+          <label for="staffName">Staff Full Name *</label>
+          <input type="text" id="staffName" required placeholder="e.g., Rajesh Sharma" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="staffRole">Role / Designation</label>
+            <input type="text" id="staffRole" placeholder="e.g., Salesman / Helper" />
+          </div>
+          <div class="form-group">
+            <label for="staffPhone">Phone Number</label>
+            <input type="tel" id="staffPhone" placeholder="e.g., 9876543210" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="staffDailyRate">Per Day Wage Rate (₹) *</label>
+            <input type="number" id="staffDailyRate" required min="1" step="0.01" placeholder="e.g., 500" />
+          </div>
+          <div class="form-group">
+            <label for="staffCycleDay">Monthly Cycle Date (1–28)</label>
+            <input type="number" id="staffCycleDay" min="1" max="28" value="1" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="staffJoinDate">Joining Date *</label>
+            <input type="date" id="staffJoinDate" required />
+          </div>
+          <div class="form-group">
+            <label for="staffActiveStatus">Employment Status</label>
+            <select id="staffActiveStatus">
+              <option value="true">Active</option>
+              <option value="false">Inactive / Left</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('staffModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD PAYMENT / DEDUCTION ==================== -->
+  <div id="txnModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="txnModalTitle" style="font-size:16px;">Record Payment / Advance / Deduction</h3>
+        <button class="close-btn" onclick="closeModal('txnModal')">&times;</button>
+      </div>
+      <form onsubmit="saveTransactionForm(event)">
+        <input type="hidden" id="editTxnId" value="" />
+        <div class="form-group">
+          <label for="txnStaffId">Select Staff *</label>
+          <select id="txnStaffId" required></select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="txnType">Entry Type *</label>
+            <select id="txnType" required>
+              <option value="payment">Salary Paid (Reduces Due)</option>
+              <option value="advance">Advance Paid (Reduces Due)</option>
+              <option value="deduction">Deduction / Penalty (Reduces Earnings)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txnAmount">Amount (₹) *</label>
+            <input type="number" id="txnAmount" required min="1" step="0.01" placeholder="e.g., 1000" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="txnDate">Date *</label>
+            <input type="date" id="txnDate" required />
+          </div>
+          <div class="form-group">
+            <label for="txnMode">Payment Mode</label>
+            <select id="txnMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Adjustment">Adjustment</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="txnNote">Note / Remarks</label>
+          <input type="text" id="txnNote" placeholder="e.g., Weekly advance or Salary settlement" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('txnModal')">Cancel</button>
+          <button type="submit" id="txnSubmitBtn" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: STAFF LEDGER / HISTORY ==================== -->
+  <div id="ledgerModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <h3 id="ledgerModalTitle" style="font-size:16px;">Staff Payment & Deduction Ledger</h3>
+        <button class="close-btn" onclick="closeModal('ledgerModal')">&times;</button>
+      </div>
+      <div id="ledgerModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CUSTOM CONFIRMATION DIALOG ==================== -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle" style="font-size:16px;">Confirm Action</h3>
+        <button class="close-btn" onclick="closeModal('confirmModal')">&times;</button>
+      </div>
+      <p id="confirmModalMessage" style="font-size:13.5px; color:#334155; margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" id="confirmModalYesBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /*************************************************************************
+     * PAGARBOOK OFFLINE — SINGLE-FILE LOCALSTORAGE ENGINE
+     *************************************************************************/
+    const STORAGE_KEY = "pagarbook_offline_db_v1";
+
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    // Default application state
+    function getDefaultState() {
+      const todayStr = getTodayISO();
+      const currentYear = new Date().getFullYear();
+      const monthPrefix = `${currentYear}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+
+      return {
+        selectedYear: currentYear,
+        settings: {
+          showOverallPanel: true,
+          showQuickAttPanel: true,
+          showStaffListPanel: true,
+          showMonthlyPanel: true,
+          autoPresent: false,
+          sundayOff: false,
+          carryForward: false,
+          businessName: "My Business / Shop",
+          businessPhone: "",
+          businessAddress: ""
+        },
+        staff: [
+          {
+            id: "stf_101",
+            name: "Ramesh Kumar",
+            role: "Senior Operator",
+            phone: "9876543210",
+            dailyRate: 600,
+            cycleDay: 1,
+            joinDate: `${currentYear}-01-01`,
+            active: true
+          },
+          {
+            id: "stf_102",
+            name: "Suresh Patil",
+            role: "Field Assistant",
+            phone: "9823456789",
+            dailyRate: 450,
+            cycleDay: 1,
+            joinDate: `${currentYear}-01-01`,
+            active: true
+          },
+          {
+            id: "stf_103",
+            name: "Anita Verma",
+            role: "Store Keeper",
+            phone: "9765432109",
+            dailyRate: 500,
+            cycleDay: 5,
+            joinDate: `${currentYear}-01-01`,
+            active: true
+          }
+        ],
+        // attendance key format: `${staffId}_${YYYY-MM-DD}` -> 'P' | 'HD' | 'A'
+        attendance: {
+          [`stf_101_${todayStr}`]: "P",
+          [`stf_102_${todayStr}`]: "P",
+          [`stf_103_${todayStr}`]: "HD",
+          [`stf_101_${monthPrefix}-01`]: "P",
+          [`stf_101_${monthPrefix}-02`]: "P",
+          [`stf_102_${monthPrefix}-01`]: "P",
+          [`stf_102_${monthPrefix}-02`]: "A"
+        },
+        transactions: [
+          {
+            id: "txn_1",
+            staffId: "stf_101",
+            type: "advance",
+            amount: 500,
+            date: `${monthPrefix}-02`,
+            mode: "Cash",
+            note: "Mid-week cash advance"
+          }
+        ]
+      };
+    }
+
+    let db = loadDB();
+    let openStaffMonthlyGrid = {}; // tracks `${staffId}_${year}` -> boolean (collapsed by default)
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = getDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        // Merge safely with defaults for schema resilience
+        const def = getDefaultState();
+        return {
+          selectedYear: parsed.selectedYear || new Date().getFullYear(),
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          staff: Array.isArray(parsed.staff) ? parsed.staff : [],
+          attendance: parsed.attendance && typeof parsed.attendance === "object" ? parsed.attendance : {},
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
+        };
+      } catch (e) {
+        console.error("Failed to read localStorage:", e);
+        return getDefaultState();
+      }
+    }
+
+    function addAudit(action, details) {
+      if (!Array.isArray(db.auditLog)) db.auditLog = [];
+      db.auditLog.unshift({ id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2,7), at: new Date().toISOString(), action, details: details || "" });
+      db.auditLog = db.auditLog.slice(0, 1000);
+    }
+
+    function saveDB() {
+      try {
+        const snapshot = JSON.stringify(db);
+        // Preserve the previously saved database as a rolling recovery point.
+        const previousSnapshot = localStorage.getItem(STORAGE_KEY);
+        if (previousSnapshot) {
+          localStorage.setItem(STORAGE_KEY + "_autobackup", previousSnapshot);
+          localStorage.setItem(STORAGE_KEY + "_autobackup_time", new Date().toISOString());
+        }
+        localStorage.setItem(STORAGE_KEY, snapshot);
+      } catch (e) {
+        showToast("Warning: Could not save to localStorage! Export a JSON backup.");
+      }
+    }
+
+    function restoreAutomaticBackup() {
+      const raw = localStorage.getItem(STORAGE_KEY + "_autobackup");
+      if (!raw) { showToast("No automatic backup is available on this device"); return; }
+      openConfirmDialog("Restore Automatic Backup", "This will replace the current data with the most recent automatic browser backup. Continue?", () => {
+        try {
+          const candidate = JSON.parse(raw);
+          if (!Array.isArray(candidate.staff) || !candidate.attendance) throw new Error("Invalid backup");
+          const def = getDefaultState();
+          db = { selectedYear: candidate.selectedYear || new Date().getFullYear(), settings: { ...def.settings, ...(candidate.settings || {}) }, staff: candidate.staff, attendance: candidate.attendance || {}, transactions: Array.isArray(candidate.transactions) ? candidate.transactions : [], auditLog: Array.isArray(candidate.auditLog) ? candidate.auditLog : [] };
+          addAudit("Restored automatic backup", "Browser-local automatic snapshot");
+          saveDB(); populateYearDropdowns(); populateStaffDropdowns(); renderHome(); renderSettingsTab(); renderAuditLog();
+          showToast("Automatic backup restored");
+        } catch (e) { showToast("Automatic backup could not be restored"); }
+      });
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById("auditLogList");
+      if (!el) return;
+      const logs = Array.isArray(db.auditLog) ? db.auditLog : [];
+      el.innerHTML = logs.length ? logs.slice(0,100).map(x => `<div class="quick-row"><div><strong>${escapeHTML(x.action || "Update")}</strong><div style="font-size:12px;color:var(--muted);">${escapeHTML(x.details || "")}</div></div><div style="font-size:11px;color:var(--muted);white-space:nowrap;">${new Date(x.at).toLocaleString()}</div></div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No activity recorded yet.</p>`;
+    }
+
+    /*************************************************************************
+     * DATE & CURRENCY UTILITIES
+     *************************************************************************/
+    function getTodayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatISO(year, monthIndex0, day) {
+      return `${year}-${String(monthIndex0 + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return "-";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function getDaysInMonth(year, monthIndex0) {
+      return new Date(year, monthIndex0 + 1, 0).getDate();
+    }
+
+    function getDayName(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-IN", { weekday: "short" });
+    }
+
+    function isSunday(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d).getDay() === 0;
+    }
+
+    function formatINR(num) {
+      const val = Number(num) || 0;
+      return "₹" + val.toLocaleString("en-IN", {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * CORE ATTENDANCE & PAYROLL CALCULATION ENGINE
+     *************************************************************************/
+    /**
+     * Resolves effective attendance status for a staff member on a given date:
+     * Returns:
+     *  - explicit manual record ('P', 'HD', 'A') if stored
+     *  - 'P' if Auto-Present is ON, date >= joinDate, date <= today, and not SundayOff
+     *  - null (unmarked) otherwise
+     */
+    function getEffectiveAttendance(staffMember, dateISO) {
+      const key = `${staffMember.id}_${dateISO}`;
+      const explicit = db.attendance[key];
+      if (explicit) return explicit;
+
+      if (db.settings.autoPresent) {
+        const today = getTodayISO();
+        if (dateISO <= today && (!staffMember.joinDate || dateISO >= staffMember.joinDate)) {
+          if (db.settings.sundayOff && isSunday(dateISO)) {
+            return null;
+          }
+          return "P";
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Computes monthly attendance & financial summary for 1 staff member in (year, monthIndex0)
+     */
+    function getStaffMonthStats(staffMember, year, monthIndex0) {
+      const daysInMonth = getDaysInMonth(year, monthIndex0);
+      let presentDays = 0;
+      let halfDays = 0;
+      let absentDays = 0;
+      let unmarkedDays = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateISO = formatISO(year, monthIndex0, d);
+        const status = getEffectiveAttendance(staffMember, dateISO);
+        if (status === "P") presentDays++;
+        else if (status === "HD") halfDays++;
+        else if (status === "A") absentDays++;
+        else unmarkedDays++;
+      }
+
+      const payableDays = presentDays + halfDays * 0.5;
+      const earnings = payableDays * Number(staffMember.dailyRate || 0);
+
+      // Filter transactions in this year & month
+      const monthPrefix = `${year}-${String(monthIndex0 + 1).padStart(2, "0")}`;
+      const monthTxns = db.transactions.filter(
+        t => t.staffId === staffMember.id && t.date && t.date.startsWith(monthPrefix)
+      );
+
+      let deductions = 0;
+      let paid = 0;
+
+      monthTxns.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === "deduction") {
+          deductions += amt;
+        } else if (t.type === "payment" || t.type === "advance") {
+          paid += amt;
+        }
+      });
+
+      const netPayable = earnings - deductions;
+      const due = netPayable - paid;
+
+      return {
+        presentDays,
+        halfDays,
+        absentDays,
+        unmarkedDays,
+        payableDays,
+        earnings,
+        deductions,
+        paid,
+        netPayable,
+        due,
+        transactions: monthTxns
+      };
+    }
+
+    /**
+     * Computes prior year closing balance if Carry Forward is enabled
+     */
+    function getOpeningBalanceForYear(staffMember, targetYear) {
+      if (!db.settings.carryForward) return 0;
+      // Sum all years strictly before targetYear where staff has activity or joinDate <= year
+      const joinYear = staffMember.joinDate ? Number(staffMember.joinDate.split("-")[0]) : targetYear;
+      if (joinYear >= targetYear) return 0;
+
+      let runningBalance = 0;
+      for (let y = joinYear; y < targetYear; y++) {
+        for (let m = 0; m < 12; m++) {
+          const st = getStaffMonthStats(staffMember, y, m);
+          runningBalance += st.due;
+        }
+      }
+      return runningBalance;
+    }
+
+    /**
+     * Computes full January–December yearly stats for 1 staff member
+     */
+    function getStaffYearStats(staffMember, year) {
+      let totalPayableDays = 0;
+      let totalEarnings = 0;
+      let totalDeductions = 0;
+      let totalPaid = 0;
+      const monthly = [];
+
+      for (let m = 0; m < 12; m++) {
+        const st = getStaffMonthStats(staffMember, year, m);
+        monthly.push(st);
+        totalPayableDays += st.payableDays;
+        totalEarnings += st.earnings;
+        totalDeductions += st.deductions;
+        totalPaid += st.paid;
+      }
+
+      const openingBalance = getOpeningBalanceForYear(staffMember, year);
+      const totalDue = openingBalance + totalEarnings - totalDeductions - totalPaid;
+
+      return {
+        openingBalance,
+        totalPayableDays,
+        totalEarnings,
+        totalDeductions,
+        totalPaid,
+        totalDue,
+        monthly
+      };
+    }
+
+    /*************************************************************************
+     * NAVIGATION & INITIALIZATION
+     *************************************************************************/
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+
+      document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+      });
+
+      if (tabName === "home") renderHome();
+      if (tabName === "attendance") renderAttendanceTab();
+      if (tabName === "reports") renderReportsTab();
+      if (tabName === "settings") renderSettingsTab();
+      if (tabName === "backup") renderAuditLog();
+    }
+
+    function populateYearDropdowns() {
+      const currentYear = new Date().getFullYear();
+      const startYear = 2022;
+      const endYear = currentYear + 3;
+      const yearSelectIds = ["globalYearSelect", "attYearSelect", "slipYearSelect", "repYearSelect"];
+
+      yearSelectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = "";
+        for (let y = endYear; y >= startYear; y--) {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = `${y} (Jan–Dec)`;
+          if (Number(db.selectedYear) === y) opt.selected = true;
+          el.appendChild(opt);
+        }
+      });
+    }
+
+    function populateMonthDropdowns() {
+      const currentMonth = new Date().getMonth();
+      const monthSelectIds = ["attMonthSelect", "slipMonthSelect", "repMonthSelect"];
+
+      monthSelectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = "";
+        MONTHS.forEach((mName, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = mName;
+          if (idx === currentMonth) opt.selected = true;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    function populateStaffDropdowns() {
+      const ids = ["attStaffSelect", "slipStaffSelect"];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = "";
+        if (db.staff.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "-- No Staff Available --";
+          el.appendChild(opt);
+          return;
+        }
+        db.staff.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = `${s.name}${s.active ? "" : " (Inactive)"} — ${formatINR(s.dailyRate)}/day`;
+          el.appendChild(opt);
+        });
+        if (prev && db.staff.some(s => s.id === prev)) {
+          el.value = prev;
+        }
+      });
+    }
+
+    function onYearChange(newYear) {
+      db.selectedYear = Number(newYear);
+      saveDB();
+      populateYearDropdowns();
+      renderHome();
+    }
+
+    function onAttYearChange(newYear) {
+      db.selectedYear = Number(newYear);
+      saveDB();
+      populateYearDropdowns();
+      renderAttendanceTab();
+    }
+
+    /*************************************************************************
+     * TAB 1: HOME / STAFF RENDERING
+     *************************************************************************/
+    function renderHome() {
+      const year = Number(db.selectedYear);
+
+      // Update Header Business Name & Labels
+      document.getElementById("headerBusinessName").textContent =
+        db.settings.businessName || "PagarBook Offline";
+      document.querySelectorAll(".selected-year-label").forEach(el => (el.textContent = year));
+
+      const autoBadge = document.getElementById("autoPresentIndicator");
+      autoBadge.textContent = db.settings.autoPresent ? "Auto-Present: ON" : "Auto-Present: OFF";
+      autoBadge.className = db.settings.autoPresent ? "badge badge-success" : "badge badge-neutral";
+
+      const cfBadge = document.getElementById("carryForwardBadge");
+      cfBadge.textContent = db.settings.carryForward
+        ? "Carry-Forward Balance: ON"
+        : "Fresh Jan–Dec Cycle";
+
+      // Apply Panel Visibility Settings
+      const showOverall = !!db.settings.showOverallPanel;
+      const showQuick = !!db.settings.showQuickAttPanel;
+      const showStaffList = db.settings.showStaffListPanel !== false;
+
+      document.getElementById("panel-overall-summary").style.display = showOverall ? "block" : "none";
+      document.getElementById("panel-quick-attendance").style.display = showQuick ? "block" : "none";
+      document.getElementById("panel-staff-monthly").style.display = showStaffList ? "block" : "none";
+
+      const sidebarCol = document.getElementById("homeSidebarColumn");
+      const dashGrid = document.getElementById("homeDashboardGrid");
+      const hasSidebar = showOverall;
+      sidebarCol.style.display = hasSidebar ? "flex" : "none";
+      dashGrid.classList.toggle("has-sidebar", hasSidebar && showStaffList);
+
+      // 1. Overall Summary Calculations + Staff-wise Due & Paid List
+      let grandDue = 0;
+      let grandEarned = 0;
+      let grandPaid = 0;
+      let grandDeductions = 0;
+      const summaryRows = [];
+
+      db.staff.forEach(s => {
+        const yStats = getStaffYearStats(s, year);
+        grandDue += yStats.totalDue;
+        grandEarned += yStats.totalEarnings;
+        grandPaid += yStats.totalPaid;
+        grandDeductions += yStats.totalDeductions;
+
+        if (s.active || yStats.totalDue !== 0 || yStats.totalPaid !== 0) {
+          summaryRows.push(`
+            <div class="yearly-staff-summary-row">
+              <strong>${escapeHTML(s.name)}</strong>
+              <span>
+                <span style="color:${yStats.totalDue > 0 ? "var(--danger)" : "var(--success)"}; font-weight:700;">Due ${formatINR(yStats.totalDue)}</span>
+                <span style="color:var(--muted);"> / </span>
+                <span style="color:var(--accent); font-weight:700;">Paid ${formatINR(yStats.totalPaid)}</span>
+              </span>
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById("overallStaffSummaryList").innerHTML =
+        summaryRows.length > 0
+          ? summaryRows.join("")
+          : `<div class="yearly-staff-summary-row" style="color:var(--muted);">No staff added yet.</div>`;
+
+      document.getElementById("sumTotalDue").textContent = formatINR(grandDue);
+      document.getElementById("sumOverallSubTotals").textContent =
+        `Earned: ${formatINR(grandEarned)} • Paid: ${formatINR(grandPaid)} • Deductions: ${formatINR(grandDeductions)}`;
+
+      // 2. Quick Daily Attendance Panel (All Active Staff List)
+      renderQuickAttendanceList();
+
+      // 3. Staff Cards + Collapsible Monthly Dropdowns
+      renderStaffCards(year);
+    }
+
+    function renderQuickAttendanceList() {
+      const container = document.getElementById("quickAttendanceList");
+      const dateInput = document.getElementById("quickAttDate");
+      if (!dateInput.value) dateInput.value = getTodayISO();
+      const targetDate = dateInput.value;
+
+      const activeStaff = db.staff.filter(s => s.active);
+      if (activeStaff.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:13px;">No active staff members found. Click <strong>+ Add Staff</strong> to begin.</p>`;
+        return;
+      }
+
+      container.innerHTML = activeStaff
+        .map(s => {
+          const eff = getEffectiveAttendance(s, targetDate);
+
+          return `
+            <div class="quick-row">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHTML(s.name)}</div>
+                <div style="font-size:11.5px; color:var(--muted);">${escapeHTML(s.role || "Staff")} • ${formatINR(s.dailyRate)}/day</div>
+              </div>
+              <div class="att-btn-group">
+                <button type="button" title="Present" class="att-btn present ${eff === "P" ? "active" : ""}" onclick="setAttendanceStatus('${s.id}', '${targetDate}', 'P')">P</button>
+                <button type="button" title="Half Day" class="att-btn half ${eff === "HD" ? "active" : ""}" onclick="setAttendanceStatus('${s.id}', '${targetDate}', 'HD')">H</button>
+                <button type="button" title="Absent" class="att-btn absent ${eff === "A" ? "active" : ""}" onclick="setAttendanceStatus('${s.id}', '${targetDate}', 'A')">A</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStaffCards(year) {
+      const container = document.getElementById("staffCardsContainer");
+      const searchQ = (document.getElementById("staffSearchInput").value || "").trim().toLowerCase();
+      const filterStatus = document.getElementById("staffFilterStatus").value;
+      const showMonthlyDropdown = !!db.settings.showMonthlyPanel;
+
+      const filtered = db.staff.filter(s => {
+        if (filterStatus === "active" && !s.active) return false;
+        if (filterStatus === "inactive" && s.active) return false;
+        if (searchQ && !s.name.toLowerCase().includes(searchQ) && !(s.role || "").toLowerCase().includes(searchQ)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:13.5px; padding:12px 0;">No matching staff records found.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(s => {
+          const yStats = getStaffYearStats(s, year);
+          const dueColor = yStats.totalDue > 0 ? "var(--danger)" : "var(--success)";
+          const initials = s.name
+            .split(" ")
+            .map(n => n[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+
+          const gridKey = `${s.id}_${year}`;
+          const isGridOpen = !!openStaffMonthlyGrid[gridKey];
+
+          // Build 12-Month Grid inside collapsible Monthly Summary dropdown
+          const monthTilesHTML = MONTHS.map((mName, mIdx) => {
+            const mStat = yStats.monthly[mIdx];
+            const isPaidClear = mStat.due <= 0 && mStat.earnings > 0;
+            const statusText = isPaidClear ? "Paid" : mStat.due > 0 ? "Unpaid" : "—";
+            const statusColor = isPaidClear ? "var(--success)" : mStat.due > 0 ? "var(--danger)" : "#475569";
+
+            return `
+              <div class="month-tile">
+                <div>
+                  <div class="month-tile-head">
+                    <span>${mName.slice(0, 3)}</span>
+                    <span style="font-size:10.5px; color:${statusColor};">${statusText}</span>
+                  </div>
+                  <div class="month-tile-body">
+                    <div class="month-tile-row"><span>Earned:</span><strong>${formatINR(mStat.earnings)}</strong></div>
+                    <div class="month-tile-row"><span>Deductions:</span><span>${formatINR(mStat.deductions)}</span></div>
+                    <div class="month-tile-row"><span>Paid:</span><span style="color:var(--accent); font-weight:600;">${formatINR(mStat.paid)}</span></div>
+                    <div class="month-tile-due" style="color:${mStat.due > 0 ? "var(--danger)" : "var(--success)"};">
+                      <span>Due:</span><span>${formatINR(mStat.due)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex; border-top:1px solid var(--border); background:#fff;">
+                  <button type="button" style="flex:1; border:none; background:none; padding:4px; font-size:10.5px; font-weight:700; color:var(--primary); cursor:pointer;" onclick="jumpToAttendance('${s.id}', ${year}, ${mIdx})">Days</button>
+                  <button type="button" style="flex:1; border:none; border-left:1px solid var(--border); background:none; padding:4px; font-size:10.5px; font-weight:700; color:var(--success); cursor:pointer;" onclick="jumpToSalarySlip('${s.id}', ${year}, ${mIdx})">Slip</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          const monthlySectionHTML = showMonthlyDropdown
+            ? `
+              <div class="staff-month-accordion">
+                <button type="button" class="staff-month-accordion-trigger" onclick="toggleStaffMonthlyGrid('${gridKey}')">
+                  <span>Monthly Summary (${year})</span>
+                  <span>${isGridOpen ? "▲" : "▼"}</span>
+                </button>
+                <div class="staff-month-grid-body ${isGridOpen ? "open" : ""}">
+                  <div class="months-12-grid">
+                    ${monthTilesHTML}
+                  </div>
+                </div>
+              </div>
+            `
+            : "";
+
+          return `
+            <div class="staff-card">
+              <div class="staff-card-top">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div class="staff-avatar" style="width:44px; height:44px; font-size:16px;">${escapeHTML(initials)}</div>
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <strong style="font-size:16px;">${escapeHTML(s.name)}</strong>
+                      <span class="badge ${s.active ? "badge-success" : "badge-neutral"}">${s.active ? "Active" : "Inactive"}</span>
+                      <span class="badge badge-primary">${formatINR(s.dailyRate)}/day</span>
+                    </div>
+                    <div style="font-size:12.5px; color:var(--muted); margin-top:3px;">
+                      ${escapeHTML(s.role || "Staff")} ${s.phone ? "• 📞 " + escapeHTML(s.phone) : ""} • Joined: ${formatDisplayDate(s.joinDate)}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="openTransactionModal('${s.id}')">+ Pay / Deduct</button>
+                  <button class="btn btn-outline btn-sm" onclick="openLedgerModal('${s.id}')">Ledger</button>
+                  <button class="btn btn-outline btn-sm" onclick="openStaffModal('${s.id}')">Edit</button>
+                  <button class="btn btn-outline btn-sm" onclick="toggleStaffActive('${s.id}')">${s.active ? "Archive" : "Reactivate"}</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteStaff('${s.id}')">Delete</button>
+                </div>
+              </div>
+
+              <div class="staff-kpi-strip">
+                <div class="mini-kpi">
+                  <span>Amount Due (${year})</span>
+                  <strong style="color:${dueColor};">${formatINR(yStats.totalDue)}</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Monthly Cycle</span>
+                  <strong>${s.cycleDay || 1}${getOrdinal(s.cycleDay || 1)} – End of Month</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Payable Days (${year})</span>
+                  <strong>${yStats.totalPayableDays} Days</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Total Paid (${year})</span>
+                  <strong style="color:var(--accent);">${formatINR(yStats.totalPaid)}</strong>
+                </div>
+              </div>
+
+              ${
+                db.settings.carryForward && yStats.openingBalance !== 0
+                  ? `<div style="font-size:12px; color:var(--warning); margin-bottom:6px; font-weight:600;">Opening Balance Carried from ${year - 1}: ${formatINR(yStats.openingBalance)}</div>`
+                  : ""
+              }
+
+              ${monthlySectionHTML}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function getOrdinal(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return s[(v - 20) % 10] || s[v] || s[0];
+    }
+
+    function toggleStaffMonthlyGrid(gridKey) {
+      openStaffMonthlyGrid[gridKey] = !openStaffMonthlyGrid[gridKey];
+      renderHome();
+    }
+
+    /*************************************************************************
+     * ATTENDANCE MUTATION & TAB 2: DETAILED ATTENDANCE LOG
+     *************************************************************************/
+    function setAttendanceStatus(staffId, dateISO, status) {
+      const key = `${staffId}_${dateISO}`;
+      if (db.attendance[key] === status) {
+        // Toggle off explicit override if clicked again
+        delete db.attendance[key];
+      } else {
+        db.attendance[key] = status;
+      }
+      addAudit("Changed attendance", `${db.staff.find(x => x.id === staffId)?.name || "Staff"} • ${dateISO} • ${status}`);
+      saveDB();
+
+      // Re-render whichever tab is active
+      if (document.getElementById("tab-home").classList.contains("active")) {
+        renderHome();
+      }
+      if (document.getElementById("tab-attendance").classList.contains("active")) {
+        renderAttendanceTab();
+      }
+    }
+
+    function markAllQuickPresent() {
+      const targetDate = document.getElementById("quickAttDate").value || getTodayISO();
+      db.staff.forEach(s => {
+        if (s.active) {
+          db.attendance[`${s.id}_${targetDate}`] = "P";
+        }
+      });
+      saveDB();
+      renderHome();
+      showToast(`Marked all active staff Present for ${formatDisplayDate(targetDate)}`);
+    }
+
+    function renderAttendanceTab() {
+      populateStaffDropdowns();
+      const staffId = document.getElementById("attStaffSelect").value;
+      const monthIdx = Number(document.getElementById("attMonthSelect").value);
+      const year = Number(document.getElementById("attYearSelect").value);
+
+      const listContainer = document.getElementById("attendanceDatesList");
+      const summaryStrip = document.getElementById("attMonthSummaryStrip");
+
+      const staffMember = db.staff.find(s => s.id === staffId);
+      if (!staffMember) {
+        summaryStrip.innerHTML = "";
+        listContainer.innerHTML = `<p style="color:var(--muted);">Please add a staff member first.</p>`;
+        return;
+      }
+
+      const mStats = getStaffMonthStats(staffMember, year, monthIdx);
+      summaryStrip.innerHTML = `
+        <div class="mini-kpi">
+          <span>Present / Half / Absent</span>
+          <strong>${mStats.presentDays}P • ${mStats.halfDays}HD • ${mStats.absentDays}A</strong>
+        </div>
+        <div class="mini-kpi">
+          <span>Total Payable Days</span>
+          <strong>${mStats.payableDays} Days</strong>
+        </div>
+        <div class="mini-kpi">
+          <span>Daily Wage Rate</span>
+          <strong>${formatINR(staffMember.dailyRate)}</strong>
+        </div>
+        <div class="mini-kpi">
+          <span>Month Earnings</span>
+          <strong style="color:var(--success);">${formatINR(mStats.earnings)}</strong>
+        </div>
+      `;
+
+      const daysInMonth = getDaysInMonth(year, monthIdx);
+      const todayISO = getTodayISO();
+      const isCurrentMonth =
+        year === Number(todayISO.slice(0, 4)) &&
+        monthIdx === Number(todayISO.slice(5, 7)) - 1;
+      const lastVisibleDay = isCurrentMonth
+        ? Number(todayISO.slice(8, 10))
+        : daysInMonth;
+      let rowsHTML = "";
+
+      // DESCENDING ORDER: Current month stops at today; other months show all dates.
+      for (let d = lastVisibleDay; d >= 1; d--) {
+        const dateISO = formatISO(year, monthIdx, d);
+        const dayName = getDayName(dateISO);
+        const eff = getEffectiveAttendance(staffMember, dateISO);
+        const explicit = db.attendance[`${staffMember.id}_${dateISO}`];
+
+        let statusBadge = `<span class="badge badge-neutral">Unmarked</span>`;
+        let dayPay = 0;
+
+        if (eff === "P") {
+          dayPay = Number(staffMember.dailyRate);
+          statusBadge = explicit
+            ? `<span class="badge badge-success">Present</span>`
+            : `<span class="badge badge-success">Auto-Present</span>`;
+        } else if (eff === "HD") {
+          dayPay = Number(staffMember.dailyRate) * 0.5;
+          statusBadge = `<span class="badge badge-warning">Half Day</span>`;
+        } else if (eff === "A") {
+          statusBadge = `<span class="badge badge-danger">Absent</span>`;
+        }
+
+        rowsHTML += `
+          <div class="day-row">
+            <div>
+              <div style="font-weight:700; font-size:14px;">
+                ${formatDisplayDate(dateISO)} <span style="color:var(--muted); font-weight:600;">(${dayName})</span>
+                ${dateISO === todayISO ? `<span class="badge badge-primary" style="margin-left:6px;">Today</span>` : ""}
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                Earned: <strong>${formatINR(dayPay)}</strong>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              ${statusBadge}
+              <div class="att-btn-group">
+                <button class="att-btn present ${eff === "P" ? "active" : ""}" onclick="setAttendanceStatus('${staffMember.id}', '${dateISO}', 'P')">Present</button>
+                <button class="att-btn half ${eff === "HD" ? "active" : ""}" onclick="setAttendanceStatus('${staffMember.id}', '${dateISO}', 'HD')">Half Day</button>
+                <button class="att-btn absent ${eff === "A" ? "active" : ""}" onclick="setAttendanceStatus('${staffMember.id}', '${dateISO}', 'A')">Absent</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      listContainer.innerHTML = rowsHTML;
+    }
+
+    function bulkMarkMonthPresent() {
+      const staffId = document.getElementById("attStaffSelect").value;
+      const monthIdx = Number(document.getElementById("attMonthSelect").value);
+      const year = Number(document.getElementById("attYearSelect").value);
+      const staffMember = db.staff.find(s => s.id === staffId);
+      if (!staffMember) return;
+
+      const daysInMonth = getDaysInMonth(year, monthIdx);
+      const todayISO = getTodayISO();
+      let count = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateISO = formatISO(year, monthIdx, d);
+        if (dateISO > todayISO) continue;
+        if (staffMember.joinDate && dateISO < staffMember.joinDate) continue;
+        const key = `${staffMember.id}_${dateISO}`;
+        if (!db.attendance[key]) {
+          db.attendance[key] = "P";
+          count++;
+        }
+      }
+
+      saveDB();
+      renderAttendanceTab();
+      showToast(`Marked ${count} unmarked days as Present`);
+    }
+
+    function jumpToAttendance(staffId, year, monthIdx) {
+      db.selectedYear = year;
+      populateYearDropdowns();
+      populateStaffDropdowns();
+      document.getElementById("attStaffSelect").value = staffId;
+      document.getElementById("attMonthSelect").value = monthIdx;
+      document.getElementById("attYearSelect").value = year;
+      switchTab("attendance");
+    }
+
+    /*************************************************************************
+     * TAB 3: SALARY SLIP & REPORTS
+     *************************************************************************/
+    let currentReportMode = "slip";
+
+    function renderReportsTab() {
+      populateStaffDropdowns();
+      populateMonthDropdowns();
+      populateYearDropdowns();
+
+      // Default date range inputs if empty
+      const fromEl = document.getElementById("rangeFromDate");
+      const toEl = document.getElementById("rangeToDate");
+      if (!fromEl.value || !toEl.value) {
+        const now = new Date();
+        const firstDay = formatISO(now.getFullYear(), now.getMonth(), 1);
+        fromEl.value = firstDay;
+        toEl.value = getTodayISO();
+      }
+
+      setReportMode(currentReportMode);
+    }
+
+    function setReportMode(mode) {
+      currentReportMode = mode;
+      document.getElementById("report-view-slip").style.display = mode === "slip" ? "block" : "none";
+      document.getElementById("report-view-monthly").style.display = mode === "monthly" ? "block" : "none";
+      document.getElementById("report-view-range").style.display = mode === "range" ? "block" : "none";
+
+      document.getElementById("btnModeSlip").className =
+        mode === "slip" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      document.getElementById("btnModeMonthlyRep").className =
+        mode === "monthly" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      document.getElementById("btnModeRangeRep").className =
+        mode === "range" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+
+      if (mode === "slip") renderSalarySlip();
+      if (mode === "monthly") renderMonthlyReport();
+      if (mode === "range") renderRangeReport();
+    }
+
+    function jumpToSalarySlip(staffId, year, monthIdx) {
+      db.selectedYear = year;
+      populateYearDropdowns();
+      populateStaffDropdowns();
+      populateMonthDropdowns();
+      document.getElementById("slipStaffSelect").value = staffId;
+      document.getElementById("slipMonthSelect").value = monthIdx;
+      document.getElementById("slipYearSelect").value = year;
+      currentReportMode = "slip";
+      switchTab("reports");
+    }
+
+    function renderSalarySlip() {
+      const container = document.getElementById("salarySlipContainer");
+      const staffId = document.getElementById("slipStaffSelect").value;
+      const monthIdx = Number(document.getElementById("slipMonthSelect").value);
+      const year = Number(document.getElementById("slipYearSelect").value);
+
+      const s = db.staff.find(st => st.id === staffId);
+      if (!s) {
+        container.innerHTML = `<p style="color:var(--muted);">No staff member selected.</p>`;
+        return;
+      }
+
+      const mStat = getStaffMonthStats(s, year, monthIdx);
+      const bizName = escapeHTML(db.settings.businessName || "My Business / Shop");
+      const bizAddr = escapeHTML(db.settings.businessAddress || "");
+      const bizPhone = escapeHTML(db.settings.businessPhone || "");
+
+      const txnRows =
+        mStat.transactions.length === 0
+          ? `<tr><td colspan="4" style="color:var(--muted); text-align:center;">No payments or deductions recorded for this month</td></tr>`
+          : mStat.transactions
+              .map(
+                t => `
+              <tr>
+                <td>${formatDisplayDate(t.date)}</td>
+                <td style="text-transform:capitalize;">${escapeHTML(t.type)} (${escapeHTML(t.mode || "Cash")})</td>
+                <td>${escapeHTML(t.note || "-")}</td>
+                <td class="text-right"><strong>${formatINR(t.amount)}</strong></td>
+              </tr>
+            `
+              )
+              .join("");
+
+      container.innerHTML = `
+        <div class="slip-sheet" id="printable-slip">
+          <div class="slip-header">
+            <h2 style="font-size:20px; margin-bottom:2px;">${bizName}</h2>
+            ${bizAddr ? `<div style="font-size:12.5px; color:#334155;">${bizAddr}</div>` : ""}
+            ${bizPhone ? `<div style="font-size:12.5px; color:#334155;">Phone: ${bizPhone}</div>` : ""}
+            <div style="margin-top:8px; font-weight:800; font-size:14px; letter-spacing:0.6px; text-transform:uppercase;">
+              MONTHLY SALARY SLIP — ${MONTHS[monthIdx].toUpperCase()} ${year}
+            </div>
+          </div>
+
+          <div class="slip-grid">
+            <div>
+              <div><strong>Employee Name:</strong> ${escapeHTML(s.name)}</div>
+              <div><strong>Designation:</strong> ${escapeHTML(s.role || "Staff")}</div>
+              <div><strong>Phone:</strong> ${escapeHTML(s.phone || "-")}</div>
+            </div>
+            <div style="text-align:right;">
+              <div><strong>Daily Wage Rate:</strong> ${formatINR(s.dailyRate)} / day</div>
+              <div><strong>Monthly Cycle Date:</strong> ${s.cycleDay || 1}${getOrdinal(s.cycleDay || 1)} of month</div>
+              <div><strong>Generated On:</strong> ${formatDisplayDate(getTodayISO())}</div>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Attendance Summary</th>
+                  <th class="text-right">Count</th>
+                  <th>Payroll Calculation</th>
+                  <th class="text-right">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Full Present Days</td>
+                  <td class="text-right">${mStat.presentDays}</td>
+                  <td>Gross Earnings (${mStat.payableDays} days × ${formatINR(s.dailyRate)})</td>
+                  <td class="text-right"><strong>${formatINR(mStat.earnings)}</strong></td>
+                </tr>
+                <tr>
+                  <td>Half Days (0.5 each)</td>
+                  <td class="text-right">${mStat.halfDays}</td>
+                  <td>Less: Deductions / Penalties</td>
+                  <td class="text-right" style="color:var(--danger);">- ${formatINR(mStat.deductions)}</td>
+                </tr>
+                <tr>
+                  <td>Absent Days</td>
+                  <td class="text-right">${mStat.absentDays}</td>
+                  <td>Less: Salary & Advances Paid</td>
+                  <td class="text-right" style="color:var(--accent);">- ${formatINR(mStat.paid)}</td>
+                </tr>
+                <tr style="background:#f8fafc;">
+                  <td><strong>Total Payable Days</strong></td>
+                  <td class="text-right"><strong>${mStat.payableDays}</strong></td>
+                  <td><strong>Net Balance Due for ${MONTHS[monthIdx]}</strong></td>
+                  <td class="text-right"><strong style="font-size:15px;">${formatINR(mStat.due)}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Itemized Payments & Deductions (${MONTHS[monthIdx]} ${year}):</div>
+          <div class="table-wrap" style="margin-bottom:24px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type / Mode</th>
+                  <th>Remarks</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>${txnRows}</tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:34px; font-size:12.5px; color:#334155;">
+            <div style="border-top:1px solid #64748b; padding-top:4px; min-width:150px; text-align:center;">Employer Signature</div>
+            <div style="border-top:1px solid #64748b; padding-top:4px; min-width:150px; text-align:center;">Employee Signature</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMonthlyReport() {
+      const container = document.getElementById("monthlyReportContainer");
+      const monthIdx = Number(document.getElementById("repMonthSelect").value);
+      const year = Number(document.getElementById("repYearSelect").value);
+
+      let totPayDays = 0,
+        totEarn = 0,
+        totDed = 0,
+        totPaid = 0,
+        totDue = 0;
+
+      const rows = db.staff
+        .map(s => {
+          const st = getStaffMonthStats(s, year, monthIdx);
+          totPayDays += st.payableDays;
+          totEarn += st.earnings;
+          totDed += st.deductions;
+          totPaid += st.paid;
+          totDue += st.due;
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(s.name)}</strong><br><span style="font-size:11.5px; color:var(--muted);">${escapeHTML(s.role || "Staff")}</span></td>
+              <td class="text-right">${formatINR(s.dailyRate)}</td>
+              <td class="text-right">${st.payableDays} (${st.presentDays}P, ${st.halfDays}HD)</td>
+              <td class="text-right">${formatINR(st.earnings)}</td>
+              <td class="text-right">${formatINR(st.deductions)}</td>
+              <td class="text-right">${formatINR(st.paid)}</td>
+              <td class="text-right"><strong>${formatINR(st.due)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <div style="margin-bottom:12px;">
+          <h3 style="font-size:17px;">${escapeHTML(db.settings.businessName || "Business")} — Monthly Payroll Summary</h3>
+          <div style="font-size:12.5px; color:var(--muted);">Period: <strong>${MONTHS[monthIdx]} ${year}</strong> • Printed on ${formatDisplayDate(getTodayISO())}</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff Name</th>
+                <th class="text-right">Daily Rate</th>
+                <th class="text-right">Payable Days</th>
+                <th class="text-right">Earnings</th>
+                <th class="text-right">Deductions</th>
+                <th class="text-right">Paid</th>
+                <th class="text-right">Net Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No staff records</td></tr>`}
+            </tbody>
+            <tfoot>
+              <tr style="background:#f8fafc; font-weight:800;">
+                <td colspan="2">TOTAL</td>
+                <td class="text-right">${totPayDays}</td>
+                <td class="text-right">${formatINR(totEarn)}</td>
+                <td class="text-right">${formatINR(totDed)}</td>
+                <td class="text-right">${formatINR(totPaid)}</td>
+                <td class="text-right">${formatINR(totDue)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRangeReport() {
+      const container = document.getElementById("rangeReportContainer");
+      const fromISO = document.getElementById("rangeFromDate").value;
+      const toISO = document.getElementById("rangeToDate").value;
+
+      if (!fromISO || !toISO || fromISO > toISO) {
+        container.innerHTML = `<p style="color:var(--danger); font-size:13px;">Please select a valid From Date and To Date.</p>`;
+        return;
+      }
+
+      // Build list of ISO dates between fromISO and toISO inclusive
+      const dates = [];
+      let cur = new Date(fromISO + "T00:00:00");
+      const end = new Date(toISO + "T00:00:00");
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, "0");
+        const d = String(cur.getDate()).padStart(2, "0");
+        dates.push(`${y}-${m}-${d}`);
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      let totPayDays = 0,
+        totEarn = 0,
+        totDed = 0,
+        totPaid = 0,
+        totNet = 0;
+
+      const staffRows = db.staff
+        .map(s => {
+          let pDays = 0;
+          dates.forEach(dt => {
+            const eff = getEffectiveAttendance(s, dt);
+            if (eff === "P") pDays += 1;
+            else if (eff === "HD") pDays += 0.5;
+          });
+
+          const earn = pDays * Number(s.dailyRate || 0);
+          const txns = db.transactions.filter(
+            t => t.staffId === s.id && t.date >= fromISO && t.date <= toISO
+          );
+          let ded = 0,
+            paid = 0;
+          txns.forEach(t => {
+            const amt = Number(t.amount) || 0;
+            if (t.type === "deduction") ded += amt;
+            else paid += amt;
+          });
+          const net = earn - ded - paid;
+
+          totPayDays += pDays;
+          totEarn += earn;
+          totDed += ded;
+          totPaid += paid;
+          totNet += net;
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(s.name)}</strong></td>
+              <td class="text-right">${pDays}</td>
+              <td class="text-right">${formatINR(earn)}</td>
+              <td class="text-right">${formatINR(ded)}</td>
+              <td class="text-right">${formatINR(paid)}</td>
+              <td class="text-right"><strong>${formatINR(net)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const rangeTxns = db.transactions
+        .filter(t => t.date >= fromISO && t.date <= toISO)
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+      const txnLogRows =
+        rangeTxns.length === 0
+          ? `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No payments or deductions in this date range</td></tr>`
+          : rangeTxns
+              .map(t => {
+                const stf = db.staff.find(x => x.id === t.staffId);
+                return `
+                  <tr>
+                    <td>${formatDisplayDate(t.date)}</td>
+                    <td>${escapeHTML(stf ? stf.name : "Unknown")}</td>
+                    <td style="text-transform:capitalize;">${escapeHTML(t.type)} (${escapeHTML(t.mode || "Cash")})</td>
+                    <td>${escapeHTML(t.note || "-")}</td>
+                    <td class="text-right"><strong>${formatINR(t.amount)}</strong></td>
+                  </tr>
+                `;
+              })
+              .join("");
+
+      container.innerHTML = `
+        <div style="margin-bottom:12px;">
+          <h3 style="font-size:17px;">${escapeHTML(db.settings.businessName || "Business")} — Date Range Summary Report</h3>
+          <div style="font-size:12.5px; color:var(--muted);">From <strong>${formatDisplayDate(fromISO)}</strong> to <strong>${formatDisplayDate(toISO)}</strong> (${dates.length} days)</div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff Name</th>
+                <th class="text-right">Payable Days</th>
+                <th class="text-right">Earnings</th>
+                <th class="text-right">Deductions</th>
+                <th class="text-right">Paid</th>
+                <th class="text-right">Net Balance</th>
+              </tr>
+            </thead>
+            <tbody>${staffRows}</tbody>
+            <tfoot>
+              <tr style="background:#f8fafc; font-weight:800;">
+                <td>TOTAL</td>
+                <td class="text-right">${totPayDays}</td>
+                <td class="text-right">${formatINR(totEarn)}</td>
+                <td class="text-right">${formatINR(totDed)}</td>
+                <td class="text-right">${formatINR(totPaid)}</td>
+                <td class="text-right">${formatINR(totNet)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h4 style="font-size:14px; margin-bottom:8px;">Payment & Deduction Log (${formatDisplayDate(fromISO)} to ${formatDisplayDate(toISO)})</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Staff</th>
+                <th>Type / Mode</th>
+                <th>Note</th>
+                <th class="text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${txnLogRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function printCurrentSection(mode) {
+      setReportMode(mode);
+      const repSec = document.getElementById("tab-reports");
+      repSec.classList.add("print-active");
+      window.print();
+      setTimeout(() => repSec.classList.remove("print-active"), 500);
+    }
+
+    /*************************************************************************
+     * STAFF & TRANSACTION MODALS
+     *************************************************************************/
+    function openStaffModal(staffId = null) {
+      const modal = document.getElementById("staffModal");
+      const title = document.getElementById("staffModalTitle");
+
+      if (staffId) {
+        const s = db.staff.find(x => x.id === staffId);
+        if (!s) return;
+        title.textContent = "Edit Staff Details";
+        document.getElementById("editStaffId").value = s.id;
+        document.getElementById("staffName").value = s.name;
+        document.getElementById("staffRole").value = s.role || "";
+        document.getElementById("staffPhone").value = s.phone || "";
+        document.getElementById("staffDailyRate").value = s.dailyRate;
+        document.getElementById("staffCycleDay").value = s.cycleDay || 1;
+        document.getElementById("staffJoinDate").value = s.joinDate || getTodayISO();
+        document.getElementById("staffActiveStatus").value = String(!!s.active);
+      } else {
+        title.textContent = "Add New Staff";
+        document.getElementById("editStaffId").value = "";
+        document.getElementById("staffName").value = "";
+        document.getElementById("staffRole").value = "";
+        document.getElementById("staffPhone").value = "";
+        document.getElementById("staffDailyRate").value = "";
+        document.getElementById("staffCycleDay").value = 1;
+        document.getElementById("staffJoinDate").value = getTodayISO();
+        document.getElementById("staffActiveStatus").value = "true";
+      }
+
+      modal.classList.add("open");
+    }
+
+    function saveStaffForm(e) {
+      e.preventDefault();
+      const id = document.getElementById("editStaffId").value;
+      const payload = {
+        name: document.getElementById("staffName").value.trim(),
+        role: document.getElementById("staffRole").value.trim(),
+        phone: document.getElementById("staffPhone").value.trim(),
+        dailyRate: Number(document.getElementById("staffDailyRate").value),
+        cycleDay: Math.min(28, Math.max(1, Number(document.getElementById("staffCycleDay").value) || 1)),
+        joinDate: document.getElementById("staffJoinDate").value || getTodayISO(),
+        active: document.getElementById("staffActiveStatus").value === "true"
+      };
+
+      if (id) {
+        const idx = db.staff.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          db.staff[idx] = { ...db.staff[idx], ...payload };
+          showToast("Staff updated successfully");
+        }
+      } else {
+        db.staff.push({
+          id: "stf_" + Date.now(),
+          ...payload
+        });
+        showToast("New staff added");
+      }
+
+      addAudit(id ? "Updated staff" : "Added staff", payload.name);
+      saveDB();
+      closeModal("staffModal");
+      populateStaffDropdowns();
+      renderHome();
+    }
+
+    function toggleStaffActive(staffId) {
+      const staff = db.staff.find(x => x.id === staffId);
+      if (!staff) return;
+      const next = !staff.active;
+      openConfirmDialog(next ? "Reactivate Staff" : "Archive Staff", `${next ? "Reactivate" : "Archive"} ${staff.name}? Their attendance and ledger history will be preserved.`, () => {
+        staff.active = next;
+        addAudit(next ? "Reactivated staff" : "Archived staff", staff.name);
+        saveDB(); renderHome(); populateStaffDropdowns();
+        showToast(next ? "Staff reactivated" : "Staff archived; history preserved");
+      });
+    }
+
+    function deleteStaff(staffId) {
+      const staff = db.staff.find(x => x.id === staffId);
+      if (!staff) return;
+      openConfirmDialog("Permanently Delete Staff", `Permanently delete ${staff.name} and ALL their attendance and ledger entries? This cannot be undone. Export a backup first if needed.`, () => {
+        const name = staff.name;
+        db.staff = db.staff.filter(x => x.id !== staffId);
+        db.transactions = db.transactions.filter(x => x.staffId !== staffId);
+        Object.keys(db.attendance || {}).forEach(k => { if (k.startsWith(staffId + "_")) delete db.attendance[k]; });
+        addAudit("Permanently deleted staff and records", name);
+        saveDB(); populateStaffDropdowns(); renderHome();
+        if (window.__activeLedgerStaffId === staffId) closeModal("ledgerModal");
+        showToast("Staff and associated records deleted");
+      });
+    }
+
+    function openTransactionModal(staffId = null, year = null, monthIdx = null) {
+      if (db.staff.length === 0) {
+        showToast("Please add a staff member first");
+        return;
+      }
+
+      const sel = document.getElementById("txnStaffId");
+      sel.innerHTML = db.staff
+        .map(s => `<option value="${s.id}">${escapeHTML(s.name)} (${formatINR(s.dailyRate)}/day)</option>`)
+        .join("");
+
+      if (staffId) sel.value = staffId;
+
+      if (year !== null && monthIdx !== null) {
+        const days = getDaysInMonth(year, monthIdx);
+        const today = new Date();
+        const day =
+          today.getFullYear() === year && today.getMonth() === monthIdx
+            ? today.getDate()
+            : days;
+        document.getElementById("txnDate").value = formatISO(year, monthIdx, day);
+      } else {
+        document.getElementById("txnDate").value = getTodayISO();
+      }
+
+      document.getElementById("editTxnId").value = "";
+      document.getElementById("txnModalTitle").textContent = "Record Payment / Advance / Deduction";
+      document.getElementById("txnSubmitBtn").textContent = "Save Entry";
+      document.getElementById("txnType").value = "payment";
+      document.getElementById("txnAmount").value = "";
+      document.getElementById("txnMode").value = "Cash";
+      document.getElementById("txnNote").value = "";
+
+      document.getElementById("txnModal").classList.add("open");
+    }
+
+    function editTransaction(txnId) {
+      const txn = db.transactions.find(t => t.id === txnId);
+      if (!txn) {
+        showToast("Ledger entry not found");
+        return;
+      }
+
+      openTransactionModal(txn.staffId);
+      document.getElementById("editTxnId").value = txn.id;
+      document.getElementById("txnStaffId").value = txn.staffId;
+      document.getElementById("txnType").value = txn.type;
+      document.getElementById("txnAmount").value = txn.amount;
+      document.getElementById("txnDate").value = txn.date;
+      document.getElementById("txnMode").value = txn.mode || "Cash";
+      document.getElementById("txnNote").value = txn.note || "";
+      document.getElementById("txnModalTitle").textContent = "Edit Ledger Entry";
+      document.getElementById("txnSubmitBtn").textContent = "Update Entry";
+      document.getElementById("txnModal").classList.add("open");
+      document.getElementById("txnModal").style.zIndex = "75";
+    }
+
+    function saveTransactionForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editTxnId").value;
+      const txnData = {
+        staffId: document.getElementById("txnStaffId").value,
+        type: document.getElementById("txnType").value,
+        amount: Number(document.getElementById("txnAmount").value),
+        date: document.getElementById("txnDate").value,
+        mode: document.getElementById("txnMode").value,
+        note: document.getElementById("txnNote").value.trim()
+      };
+
+      if (editId) {
+        const existingTxn = db.transactions.find(t => t.id === editId);
+        if (!existingTxn) {
+          showToast("Ledger entry not found");
+          closeModal("txnModal");
+          return;
+        }
+        Object.assign(existingTxn, txnData);
+      } else {
+        db.transactions.push({
+          id: "txn_" + Date.now(),
+          ...txnData
+        });
+      }
+
+      addAudit(editId ? "Updated ledger entry" : "Added ledger entry", `${db.staff.find(x => x.id === txnData.staffId)?.name || "Staff"} • ${txnData.type} • ₹${txnData.amount} • ${txnData.date}`);
+      saveDB();
+      closeModal("txnModal");
+      renderHome();
+
+      if (window.__activeLedgerStaffId &&
+          document.getElementById("ledgerModal").classList.contains("open")) {
+        openLedgerModal(window.__activeLedgerStaffId);
+      }
+
+      showToast(editId ? "Ledger entry updated successfully" : "Entry saved successfully");
+    }
+
+    function deleteTransaction(txnId) {
+      openConfirmDialog(
+        "Delete Entry",
+        "Are you sure you want to delete this payment or deduction record?",
+        () => {
+          const deleted = db.transactions.find(t => t.id === txnId);
+          db.transactions = db.transactions.filter(t => t.id !== txnId);
+          addAudit("Deleted ledger entry", deleted ? `${deleted.type} • ₹${deleted.amount} • ${deleted.date}` : txnId);
+          saveDB();
+          renderHome();
+          if (document.getElementById("ledgerModal").classList.contains("open") && window.__activeLedgerStaffId) {
+            openLedgerModal(window.__activeLedgerStaffId);
+          }
+          showToast("Entry deleted");
+        }
+      );
+    }
+
+    function openLedgerModal(staffId) {
+      window.__activeLedgerStaffId = staffId;
+      const s = db.staff.find(x => x.id === staffId);
+      if (!s) return;
+
+      document.getElementById("ledgerModalTitle").textContent = `${s.name} — Payment & Deduction History`;
+      const txns = db.transactions
+        .filter(t => t.staffId === staffId)
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+      const body = document.getElementById("ledgerModalBody");
+      if (txns.length === 0) {
+        body.innerHTML = `<p style="color:var(--muted); font-size:13.5px;">No payments, advances, or deductions recorded yet.</p>`;
+      } else {
+        const groups = {};
+        txns.forEach(t => { const key = (t.date || "0000-00-00").slice(0,7); (groups[key] ||= []).push(t); });
+        body.innerHTML = Object.keys(groups).sort().reverse().map(key => {
+          const [yy, mm] = key.split("-"); const label = `${MONTHS[Number(mm)-1] || "Unknown"} ${yy}`;
+          return `<details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:10px;padding:9px;"><summary style="font-weight:800;cursor:pointer;padding:4px 2px;">${label} <span style="color:var(--muted);font-weight:500;">(${groups[key].length} entries)</span></summary><div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>Date</th><th>Type</th><th>Note</th><th class="text-right">Amount</th><th></th></tr></thead><tbody>${groups[key].map(t => `<tr><td>${formatDisplayDate(t.date)}</td><td style="text-transform:capitalize;">${escapeHTML(t.type)} (${escapeHTML(t.mode || "Cash")})</td><td>${escapeHTML(t.note || "-")}</td><td class="text-right"><strong>${formatINR(t.amount)}</strong></td><td class="text-right" style="white-space:nowrap;"><button class="btn btn-outline btn-sm" style="padding:3px 8px;margin-right:4px;" onclick="editTransaction('${t.id}')">Edit</button><button class="btn btn-outline btn-sm" style="color:var(--danger);padding:3px 8px;" onclick="deleteTransaction('${t.id}')">Delete</button></td></tr>`).join("")}</tbody></table></div></details>`;
+        }).join("");
+      }
+
+      document.getElementById("ledgerModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      const yesBtn = document.getElementById("confirmModalYesBtn");
+      yesBtn.onclick = () => {
+        closeModal("confirmModal");
+        onConfirm();
+      };
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    /*************************************************************************
+     * TAB 4: SETTINGS, BACKUP & RESTORE
+     *************************************************************************/
+    function renderSettingsTab() {
+      renderAuditLog();
+      document.getElementById("toggleOverallPanel").checked = !!db.settings.showOverallPanel;
+      document.getElementById("toggleQuickAttPanel").checked = !!db.settings.showQuickAttPanel;
+      document.getElementById("toggleStaffListPanel").checked = db.settings.showStaffListPanel !== false;
+      document.getElementById("toggleMonthlyPanel").checked = !!db.settings.showMonthlyPanel;
+      document.getElementById("toggleAutoPresent").checked = !!db.settings.autoPresent;
+      document.getElementById("toggleSundayOff").checked = !!db.settings.sundayOff;
+      document.getElementById("toggleCarryForward").checked = !!db.settings.carryForward;
+
+      document.getElementById("setBizName").value = db.settings.businessName || "";
+      document.getElementById("setBizPhone").value = db.settings.businessPhone || "";
+      document.getElementById("setBizAddress").value = db.settings.businessAddress || "";
+    }
+
+    function updateSettingsFromUI() {
+      db.settings.showOverallPanel = document.getElementById("toggleOverallPanel").checked;
+      db.settings.showQuickAttPanel = document.getElementById("toggleQuickAttPanel").checked;
+      db.settings.showStaffListPanel = document.getElementById("toggleStaffListPanel").checked;
+      db.settings.showMonthlyPanel = document.getElementById("toggleMonthlyPanel").checked;
+      db.settings.autoPresent = document.getElementById("toggleAutoPresent").checked;
+      db.settings.sundayOff = document.getElementById("toggleSundayOff").checked;
+      db.settings.carryForward = document.getElementById("toggleCarryForward").checked;
+
+      addAudit("Updated app settings", "Attendance and dashboard preferences");
+      saveDB();
+      renderHome();
+      showToast("Settings saved");
+    }
+
+    function saveBusinessDetails() {
+      db.settings.businessName = document.getElementById("setBizName").value.trim() || "My Business / Shop";
+      db.settings.businessPhone = document.getElementById("setBizPhone").value.trim();
+      db.settings.businessAddress = document.getElementById("setBizAddress").value.trim();
+      addAudit("Updated business details", db.settings.businessName);
+      saveDB();
+      renderHome();
+      showToast("Business details saved");
+    }
+
+    function downloadBackup() {
+      const exportPayload = {
+        app: "PagarBookOffline",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: db
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pagarbook-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded");
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const candidate = parsed.data ? parsed.data : parsed;
+          if (!Array.isArray(candidate.staff) || typeof candidate.attendance !== "object") {
+            throw new Error("Invalid backup structure");
+          }
+          const def = getDefaultState();
+          db = {
+            selectedYear: candidate.selectedYear || new Date().getFullYear(),
+            settings: { ...def.settings, ...(candidate.settings || {}) },
+            staff: candidate.staff,
+            attendance: candidate.attendance || {},
+            transactions: Array.isArray(candidate.transactions) ? candidate.transactions : [],
+            auditLog: Array.isArray(candidate.auditLog) ? candidate.auditLog : []
+          };
+          addAudit("Restored JSON backup", file.name);
+          saveDB();
+          populateYearDropdowns();
+          populateStaffDropdowns();
+          renderSettingsTab();
+          renderHome();
+          showToast("Backup restored successfully!");
+        } catch (err) {
+          showToast("Error: Invalid backup JSON file");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleDataPrompt() {
+      openConfirmDialog(
+        "Load Demo Data",
+        "This will replace current records with sample staff, attendance, and payment entries. Continue?",
+        () => {
+          db = getDefaultState();
+          addAudit("Loaded demo data", "Sample dataset replaced current records");
+          saveDB();
+          populateYearDropdowns();
+          populateStaffDropdowns();
+          renderSettingsTab();
+          renderHome();
+          showToast("Demo data loaded");
+        }
+      );
+    }
+
+    function clearAllDataPrompt() {
+      openConfirmDialog(
+        "Clear All Data",
+        "This will permanently erase all staff, attendance, and payment data from this browser. Download a backup first if needed. Continue?",
+        () => {
+          const keepSettings = { ...db.settings };
+          db = {
+            selectedYear: new Date().getFullYear(),
+            settings: keepSettings,
+            staff: [],
+            attendance: {},
+            transactions: [],
+            auditLog: Array.isArray(db.auditLog) ? db.auditLog : []
+          };
+          addAudit("Cleared all staff/payroll data", "Settings retained");
+          saveDB();
+          populateYearDropdowns();
+          populateStaffDropdowns();
+          renderHome();
+          showToast("All records cleared");
+        }
+      );
+    }
+
+    /*************************************************************************
+     * BOOTSTRAP ON LOAD
+     *************************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("quickAttDate").value = getTodayISO();
+      populateYearDropdowns();
+      populateMonthDropdowns();
+      populateStaffDropdowns();
+      renderHome();
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("Service worker registration failed", err));
+      }
+    });
+  </script>
+</body>
+</html>
